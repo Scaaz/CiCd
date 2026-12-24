@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { withAlert } from 'react-alert';
-import axios from 'axios';
+
 
 import { ActionButton } from '../';
 import { Products } from '../';
@@ -18,13 +18,11 @@ class Layout extends Component {
     loadData = async () => {
         const { alert } = this.props;
         try {
-        let apiProducts = await axios.get('/api/products');
-        this.setState({
-            ...this.state,
-            products: apiProducts.data
-        });
-        } catch(e) {
-        alert.error(`Axios request failed: ${e}`);
+            const response = await fetch('/api/products');
+            if (!response.ok) throw new Error();
+            this.setState({ products: await response.json() });
+        } catch {
+            alert.error('Unable to load products.');
         }
     }
 

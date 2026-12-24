@@ -1,14 +1,15 @@
-FROM node:12.16.3-alpine3.10
+FROM node:24-alpine
 
 RUN mkdir -p /home/node/app/node_modules && chown -R node:node /home/node/app
 WORKDIR /home/node/app
 USER node
 
 COPY --chown=node:node package*.json ./
-RUN npm install --only=prod
+RUN npm ci --omit=dev --ignore-scripts
 
 COPY --chown=node:node ./src ./src
 
+ENV IP=0.0.0.0 NODE_ENV=production
 EXPOSE 8080
 
 CMD [ "npm", "start" ]

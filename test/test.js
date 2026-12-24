@@ -1,27 +1,16 @@
-const assert = require('assert');
-const chai = require('chai');
-const expect = chai.expect;
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
 const app = require('../src/app');
 
-chai.use(require('chai-http'));
-
-describe('Array', function() {
-  describe('#indexOf()', function() {
-    it('should return -1 when the value is not present', function() {
-      assert.equal([1, 2, 3].indexOf(4), -1);
-    });
-  });
-});
-
-describe('Root unit tests', () => {
-    describe('#GET /api', () => {
-        it('should get Hello world!', done => {
-            chai.request(app).get('/api').end((err, res) => {
-                expect(res.statusCode).to.equal(200);
-                expect(res.body).to.be.an('Object');
-                expect(res.body.text).to.equal('Hello world!');
-                done(); 
-            });
-        })
-    });
+test('API responses', async t => {
+    const server = app.listen(0, '127.0.0.1');
+    await require('node:events').once(server, 'listening');
+    t.after(() => server.close());
+    const url = 'http://127.0.0.1:' + server.address().port + '/api';
+    const response = await fetch(url + '?page=1');
+    assert.equal(response.status, 200);
+    assert.deepEqual(await response.json(), { text: 'Hello world!', params: { page: '1' } });
+    assert.equal(response.headers.get('x-powered-by'), null);
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.equal((await fetch(url + '/missing')).status, 404);
 });

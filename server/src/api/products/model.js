@@ -1,31 +1,23 @@
-const Sequelize = require('sequelize');
-const sequelize = require('../../services/sequelize');
-const Model = Sequelize.Model;
+const mysql = require('mysql2/promise');
+const { db } = require('../../config');
 
-class Product extends Model {}
+let pool;
 
-Product.init({
-    id: {
-        field: "product_id", 
-        type: Sequelize.INTEGER, 
-        autoIncrement: true,
-        primaryKey: true
-    },
-    productName: { 
-        type: Sequelize.STRING,
-        field: "product_name",
-        allowNull: false
-    },
-    price: { 
-        type: Sequelize.INTEGER,
-        allowNull: false
+exports.findAll = async () => {
+    if (!db.host || !db.name || !db.user || !db.pswd) {
+        throw new Error('Missing database configuration');
     }
-}, {
-    sequelize,
-    freezeTableName: true,
-    timestamps: false,
-    tableName: 'product',
-    modelName: 'product'
-});
-
-module.exports = Product;
+    pool ??= mysql.createPool({
+        host: db.host,
+        port: Number(db.port || 3306),
+        user: db.user,
+        password: db.pswd,
+        database: db.name,
+        connectionLimit: 5,
+        queueLimit: 20
+    });
+    const [rows] = await pool.query(
+        'SELECT product_id AS id, product_name AS productName, price FROM product'
+    );
+    return rows;
+};

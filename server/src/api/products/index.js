@@ -8,9 +8,9 @@ router.get('/', (req, res) => {
         .then(products => {
             res.status(200).json(products);
         })
-        .catch(err => {
-            console.error("Error occurred during connection with db: ", err);
-            res.status(500).json();
+        .catch(() => {
+            console.error('Product query failed');
+            res.status(500).json({ error: 'Products unavailable' });
         });
 });
 
