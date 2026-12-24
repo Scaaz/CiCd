@@ -15,6 +15,17 @@ Jeżeli uruchomione zostały wszystkie trzy kontenery, po naciśnięciu przycisk
 
 ![App with data](./res/ui-full.jpg)
 
+### Dane demonstracyjne i sekrety
+
+Dane demonstracyjne służą wyłącznie do lokalnego PoC. Pliki `.env` zostaw poza Git. Do uruchomienia Compose przekaż dwa niezależne sekrety przez środowisko lub lokalny plik `.env` w katalogu głównym. Zastąp oba znaczniki własnymi wartościami.
+
+```dotenv
+DB_PSWD=<hasło_konta_aplikacji>
+MYSQL_ROOT_PASSWORD=<osobne_hasło_administratora>
+```
+
+W CircleCI ustaw `DOCKERHUB_USERNAME` i `DOCKERHUB_PASS` jako zmienne projektu. Do drugiej zmiennej przypisz token Docker Hub przeznaczony do publikacji obrazów. Nie umieszczaj sekretów w kodzie klienta ani w zmiennych `VITE_*`.
+
 ## Testowanie aplikacji
 W katalogu głównym oraz w server i client wykonaj osobno `npm ci --ignore-scripts` i `npm test`. W client sprawdź też `npm run build`. Testy API używają lokalnego serwera i zastępują odczyt bazy atrapą.
 
