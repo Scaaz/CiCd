@@ -15,17 +15,12 @@
 /*!40101 SET @OLD_SQL_MODE=@@SQL_MODE, SQL_MODE='NO_AUTO_VALUE_ON_ZERO' */;
 /*!40111 SET @OLD_SQL_NOTES=@@SQL_NOTES, SQL_NOTES=0 */;
 
-CREATE DATABASE IF NOT EXISTS dockerdb;
-CREATE USER IF NOT EXISTS dockerdb IDENTIFIED BY 'Zaq12wsx';
-GRANT ALL PRIVILEGES ON dockerdb.* TO dockerdb;
 
-USE dockerdb;
 
 --
 -- Table structure for table `product`
 --
 
-DROP TABLE IF EXISTS `product`;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!40101 SET character_set_client = utf8 */;
 CREATE TABLE `product` (

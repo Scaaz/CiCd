@@ -2,3 +2,8 @@
 .gitignore
 
 node_modules/
+**/.env
+**/.env.*
+**/.npmrc
+dist/
+build/

@@ -1,21 +1,21 @@
-version: '3'
 services:
   api-server:
-    container_name: node-svr
-    image: node-svr:1.0
-    build:
-      context: ./server
-    env_file:
-    - ./server/.env
+    build: ./server
+    environment:
+      DB_HOST: node-db
+      DB_NAME: dockerdb
+      DB_USER: products
+      DB_PSWD: ${DB_PSWD:?Set DB_PSWD locally}
   react-client:
-    container_name: cra-client
-    image: react-client:1.0
-    build:
-      context: ./client
+    build: ./client
+    depends_on:
+      - api-server
     ports:
-    - "8080:80"
+      - "127.0.0.1:8080:80"
   node-db:
-    container_name: node-react-db
-    image: node-react-db:1.0
-    build:
-      context: ./db
+    build: ./db
+    environment:
+      MYSQL_DATABASE: dockerdb
+      MYSQL_USER: products
+      MYSQL_PASSWORD: ${DB_PSWD:?Set DB_PSWD locally}
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Set a separate root password locally}

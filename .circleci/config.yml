@@ -1,13 +1,11 @@
 version: 2.1
-orbs:
-    node: circleci/node@3.0.0
 jobs:
     deploy:
         environment:
             IMAGE_NAME: scaaz/cicdworkplz
-      
+
         docker:
-            - image: circleci/buildpack-deps:stretch
+            - image: cimg/base:stable
         steps:
             - checkout
             - setup_remote_docker
@@ -17,7 +15,7 @@ jobs:
             - run:
                 name: Publish docker image to docker hub
                 command: |
-                    echo "$DOCKERHUB_PASS" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+                    printf "%s" "$DOCKERHUB_PASS" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
                     docker push $IMAGE_NAME:server
             - run:
                 name: Build docker image
@@ -25,23 +23,24 @@ jobs:
             - run:
                 name: Publish docker image to docker hub
                 command: |
-                    echo "$DOCKERHUB_PASS" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+                    printf "%s" "$DOCKERHUB_PASS" | docker login --username "$DOCKERHUB_USERNAME" --password-stdin
                     docker push $IMAGE_NAME:client
-              
+
     build-and-test-client:
-        executor: 
-            name: node/default
-        steps:  
+        docker:
+            - image: node:24-bookworm
+        steps:
             - checkout
-            - run: cd client && npm install
-            - run: cd client && npm test
+            - run: cd client && npm ci --ignore-scripts
+            - run: cd client && npm test && npm run build
     build-and-test-server:
-        executor: 
-            name: node/default
-        steps:  
+        docker:
+            - image: node:24-bookworm
+        steps:
             - checkout
-            - run: cd server && npm install
-            - run: cd server && npm test      
+            - run: cd server && npm ci --ignore-scripts
+            - run: cd server && npm test
+            - run: npm ci --ignore-scripts && npm test
 workflows:
 
     build-and-test:
@@ -54,7 +53,10 @@ workflows:
                 filters:
                     branches:
                         only: master
-            - deploy: 
-                requires: 
+            - deploy:
+                filters:
+                    branches:
+                        only: master
+                requires:
                     - build-and-test-client
                     - build-and-test-server

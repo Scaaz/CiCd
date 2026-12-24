@@ -3,12 +3,9 @@ Repozytorium to jest zadaniem na kurs Administracja Sieciami Komputerowymi.
 Polecenie tego zadania widoczne jest poniżej.
 
 ## Uruchomienie aplikacji
-Aplikacja składa się z trzech części:
-1. Klient, napisany z wykorzystaniem [React.js](https://reactjs.org/). Do uruchomienia jej bez dockera wystarczy uruchomić z katalogu [./client](./client) polecenie `npm start`. Wymaga zainstalowanego nodejs oraz npm. W dockerze uruchamiany jest jako static content w [nginx](https://www.nginx.com/).
-2. Serwer to API w nodejs. Do uruchomienia lokalnie najprościej skorzystać z polecenia `npm run dev`. W przypadku uruchomienia w kontenerze instalowane są _wyłącznie_ zależności produkcyjne (deweloperskie są pomijane).
-3. Baza danych była testowana pod mysql-8.0.20, jednak powinna bez problemu działać również pod mariadb. Lokalnie należy zaimportować dane ze skryptu [db.sql](db/db.sql). Dla ułatwienia uruchomienia w kontenerze, przygotowany został prosty Dockerfile, importujący dane automatycznie.
+Do uruchomienia lokalnego użyj Docker Compose v2 na świeżej bazie. W głównym katalogu utwórz prywatny plik `.env` z dwiema różnymi losowymi wartościami dla `DB_PSWD` i `MYSQL_ROOT_PASSWORD`. Uruchom `docker compose up --build` i otwórz http://127.0.0.1:8080 po inicjalizacji MySQL. Zmiana zmiennych nie aktualizuje istniejących kont bazy. Nie używaj starych danych logowania z historii Git.
 
-Aplikację najprościej uruchomić przez docker-compose: `docker-compose up`. Uruchomienie może potrwać dłużej, jeżeli niezbędne obrazy bazowe nie są dostępne lokalnie. Więcej opcji uruchamiania można znaleźć w [dokumentacji docker-compose](https://docs.docker.com/compose/reference/up/). Warto też zapoznać się z [budowaniem przez docker-compose](https://docs.docker.com/compose/reference/build/).
+Bez Dockera uruchom `npm ci --ignore-scripts` osobno w katalogach server i client na Node.js 24 LTS. Dla serwera ustaw DB_HOST, DB_NAME, DB_USER, DB_PSWD i opcjonalnie DB_PORT w środowisku lub w lokalnym server/.env. Wystarczy konto z prawem SELECT na tabeli product. Uruchom `npm run dev` w server i `npm start` w client. Vite przekazuje /api do lokalnego serwera. Katalog główny zawiera osobny przykład API bez produktów.
 
 Poprawnie działająca aplikacja powinna wyglądać następująco:
 
@@ -19,7 +16,7 @@ Jeżeli uruchomione zostały wszystkie trzy kontenery, po naciśnięciu przycisk
 ![App with data](./res/ui-full.jpg)
 
 ## Testowanie aplikacji
-Do celów niniejszego zadania przygotowane zostały proste testy aplikacji klienckiej i serwerowej. Aby uruchomić je lokalnie należy wpierw zainstalować wszystkie zależności poleceniem `npm install`, a następnie je wywołać poprzez `npm test`. W przypadku aplikacji klienckiej warto wcześniej zapoznać się z [testowaniem w CRA](https://create-react-app.dev/docs/running-tests), by uniknąć błędów. Modyfikacja kodu żadnej z aplikacji **nie jest konieczna**, by zarówno uruchamianie jak i testowanie działało poprawnie.
+W katalogu głównym oraz w server i client wykonaj osobno `npm ci --ignore-scripts` i `npm test`. W client sprawdź też `npm run build`. Testy API używają lokalnego serwera i zastępują odczyt bazy atrapą.
 
 ## Zadania
 1. Korzystając z [CircleCI](https://circleci.com/) lub [TravisCI](https://travis-ci.org/) wykonaj automatyczne testowanie aplikacji klienckiej i serwerowej. Warto tutaj mieć na uwadze następujące kwestie:

@@ -9,21 +9,16 @@
   "main": "src",
   "scripts": {
     "start": "node .",
-    "dev": "nodemon -r dotenv/config .",
-    "test": "mocha -r dotenv/config --exit tests"
+    "dev": "node --watch --env-file-if-exists=.env .",
+    "test": "node --test tests/test.js"
   },
   "author": "Piotr Hajder <phajder@agh.edu.pl>",
   "license": "MIT",
   "dependencies": {
-    "express": "^4.17.1",
-    "mysql2": "^2.1.0",
-    "sequelize": "^5.21.10"
+    "express": "^4.22.1",
+    "mysql2": "^3.15.0"
   },
-  "devDependencies": {
-    "chai": "^4.2.0",
-    "chai-http": "^4.3.0",
-    "dotenv": "^8.2.0",
-    "mocha": "^7.1.2",
-    "nodemon": "^2.0.3"
+  "engines": {
+    "node": ">=24"
   }
 }
